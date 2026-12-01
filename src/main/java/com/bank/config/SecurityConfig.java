@@ -15,69 +15,99 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import com.bank.security.JwtAuthenticationFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+
+import com.bank.security.JwtAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
 
-	private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-	}
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    }
 
-	@Bean
-	PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
-	}
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
-	@Bean
-	CorsConfigurationSource corsConfigurationSource() {
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
 
-		CorsConfiguration config = new CorsConfiguration();
+        CorsConfiguration config = new CorsConfiguration();
 
-		config.setAllowedOrigins(List.of("http://localhost:5173"));
-		config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-		config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-		config.setAllowCredentials(true);
+        config.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "https://bank-management-system-brown.vercel.app"
+        ));
 
-		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        config.setAllowedMethods(List.of(
+                "GET", "POST", "PUT", "DELETE", "OPTIONS"
+        ));
 
-		source.registerCorsConfiguration("/**", config);
+        config.setAllowedHeaders(List.of(
+                "Authorization", "Content-Type"
+        ));
 
-		return source;
-	}
+        config.setAllowCredentials(true);
 
-	@Bean
-	FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration() {
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
 
-		FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>();
+        source.registerCorsConfiguration("/**", config);
 
-		registration.setFilter(jwtAuthenticationFilter);
-		registration.setEnabled(false);
+        return source;
+    }
 
-		return registration;
-	}
+    @Bean
+    FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration() {
 
-	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        FilterRegistrationBean<JwtAuthenticationFilter> registration =
+                new FilterRegistrationBean<>();
 
-		http.csrf(csrf -> csrf.disable()).cors(Customizer.withDefaults())
-				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(auth -> auth
+        registration.setFilter(jwtAuthenticationFilter);
+        registration.setEnabled(false);
 
-						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+        return registration;
+    }
 
-						.requestMatchers(HttpMethod.POST, "/api/bank/create", "/api/bank/login", "/api/admin/login")
-						.permitAll()
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-						.requestMatchers("/api/admin/**").hasRole("ADMIN").requestMatchers("/api/bank/all")
-						.hasRole("ADMIN").requestMatchers("/api/bank/**").hasAnyRole("ADMIN", "CUSTOMER")
+        http
+            .csrf(csrf -> csrf.disable())
+            .cors(Customizer.withDefaults())
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            .authorizeHttpRequests(auth -> auth
 
-						.anyRequest().authenticated())
-				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-		return http.build();
-	}
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/bank/create",
+                    "/api/bank/login",
+                    "/api/bank/create-admin",
+                    "/api/admin/login"
+                ).permitAll()
+
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+                .requestMatchers("/api/bank/all").hasRole("ADMIN")
+
+                .requestMatchers("/api/bank/**")
+                .hasAnyRole("ADMIN", "CUSTOMER")
+
+                .anyRequest().authenticated()
+            )
+            .addFilterBefore(
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class
+            );
+
+        return http.build();
+    }
 }
