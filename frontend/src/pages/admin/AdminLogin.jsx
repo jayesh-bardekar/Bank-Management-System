@@ -30,7 +30,7 @@ function AdminLogin() {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:8080/api/admin/login",
+        "https://bank-management-system-qdae.onrender.com/api/bank/create-admin",
         {
           email: email.trim(),
           password,

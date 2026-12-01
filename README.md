@@ -117,7 +117,7 @@ On Windows:
 
 Backend URL:
 
-`http://localhost:8080`
+`https://bank-management-system-qdae.onrender.com/api/bank/create`
 
 ### 5. Run Frontend
 

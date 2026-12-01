@@ -118,7 +118,7 @@ function Register() {
       };
 
       const response = await axios.post(
-        "http://localhost:8080/api/bank/create",
+        "https://bank-management-system-qdae.onrender.com/api/bank/create",
         accountData,
       );
 

@@ -24,7 +24,7 @@ import "./AdminDashboard.css";
 
 // ADMIN API CONFIGURATION
 const adminApi = axios.create({
-  baseURL: "http://localhost:8080/api",
+  baseURL: "https://bank-management-system-qdae.onrender.com/api/bank/create",
   headers: {
     "Content-Type": "application/json",
   },

@@ -39,7 +39,7 @@ function Login() {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:8080/api/bank/login",
+        "https://bank-management-system-qdae.onrender.com/api/bank/login",
         {
           accno: Number(accno),
           password,
